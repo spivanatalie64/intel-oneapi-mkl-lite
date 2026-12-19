@@ -1,0 +1,12 @@
+why: python-pytorch's hard dependency on intel-oneapi-mkl cost 1.6 GiB for 203 imported symbols. This replaces the runtime ABI only: BLAS/LAPACK from OpenBLAS via DT_NEEDED, everything else (packed GEMM, bf16/f16, omat*, DFTI, VML, SpBLAS) implemented in the shim.
+
+Verification:
+- test/test_torch.py run twice (real MKL vs shim via LD_LIBRARY_PATH): 74/74 results match within 1e-3 relative, most bit-identical or float rounding.
+- test/test_shim.c: pack/compute (old+new enum values), bf16/f16 gemm, omatcopy/omatcopy2/omatadd, CSR mv/mm/spmm/spmmd/add/export, trsv/trsm incl. transpose triangle flip and zero-diag INVALID_VALUE. All pass.
+- Swap tested on the laptop: removed intel-oneapi-{mkl,openmp,tbb,tcm,common}, installed the lite package (provides intel-oneapi-mkl=2026.2.2), python-pytorch imports and runs the full battery with LD_BIND_NOW=1, /opt/intel is gone. Net -1.6 GiB.
+
+Findings that shaped the code:
+- OpenBLAS 0.3.34 cblas_*gemm_batch (USE_OPENMP build) segfaults inside sgemm_batch_thread standalone; the shim overrides the four batch entry points with a loop over cblas_sgemm.
+- oneAPI 2026.x renumbered CblasAMatrix/BMatrix 121/122 -> 161/162 and CblasPacked 114 -> 151; torch's binary has the new values baked in, shim accepts both.
+- torch's build still uses the deprecated DFTI_INPUT_*/OUTPUT_* params, which name the transform's buffers rather than the forward/backward domain; resolved per direction at execute time.
+- descr.mode describes the stored matrix, so transposed triangular solves flip the triangle.
