@@ -1,0 +1,29 @@
+pkgbase = intel-oneapi-mkl-lite
+	pkgdesc = Tiny ABI-compatible replacement for Intel oneAPI MKL (OpenBLAS-backed): BLAS/LAPACK, DFTI, VML, SpBLAS
+	pkgver = 2026.2.2
+	pkgrel = 1
+	url = https://github.com/spivanatalie64/intel-oneapi-mkl-lite
+	arch = x86_64
+	license = GPL-3.0-or-later
+	makedepends = gcc
+	depends = glibc
+	depends = openblas
+	provides = intel-oneapi-mkl=2026.2.2
+	conflicts = intel-oneapi-mkl
+	replaces = intel-oneapi-mkl
+	source = LICENSE
+	source = Makefile
+	source = mkl_lite.h
+	source = mkl_blas_ext.c
+	source = mkl_vml.c
+	source = mkl_sparse.c
+	source = mkl_dfti.c
+	sha256sums = SKIP
+	sha256sums = SKIP
+	sha256sums = SKIP
+	sha256sums = SKIP
+	sha256sums = SKIP
+	sha256sums = SKIP
+	sha256sums = SKIP
+
+pkgname = intel-oneapi-mkl-lite
